@@ -175,6 +175,9 @@ in
     clipimg
     chrome
     fixsnip
+    # 1Password CLI (`op`)。Linux 版は Windows 側デスクトップアプリと連携できないので
+    # 初回は `op account add` で手動サインインする。
+    _1password-cli
   ];
 
   home.activation.weztermHostConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
