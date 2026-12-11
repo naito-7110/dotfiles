@@ -23,7 +23,7 @@ let
   # ワーカーの切り離しに使う。& や二重フォークだけだとプロセスグループが
   # 変わらず、フック終了時の pgroup kill に巻き込まれて死ぬことがある。
   # setsid で新セッションに移せば生き残る (Linux のみ。darwin は素の & で妥協)
-  setsidBin = lib.optionalString pkgs.stdenv.isLinux "${pkgs.util-linux}/bin/setsid";
+  setsidBin = lib.optionalString pkgs.stdenv.hostPlatform.isLinux "${pkgs.util-linux}/bin/setsid";
 
   claude-tmux-topic = pkgs.writeShellScriptBin "claude-tmux-topic" ''
     # tmux 外や、要約用の内側 claude -p から呼ばれたときは何もしない (再帰ガード)
