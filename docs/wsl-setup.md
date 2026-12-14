@@ -41,6 +41,17 @@ PS> wsl --install -d Ubuntu
 - 仮想化機能・WSL2 カーネル・Ubuntu まで一括で入る。**再起動を求められたら従う**。
 - 再起動後に Ubuntu が自動起動し、初回セットアップに入る。
 
+### 1Password CLI（任意）
+WSL の `op` は Windows 版 `op.exe` への転送（`linux.nix`）なので、Windows 側に入れておく:
+
+```powershell
+PS> winget install AgileBits.1Password.CLI
+```
+
+- 1Password アプリの「設定 → 開発者」で「1Password CLI と連携」をオンにする。
+- WSL 再起動は不要（PATH に未反映でもラッパーが winget の Packages 配下を直接探す）。
+- WSL で `op vault list` → Windows Hello が出れば OK。
+
 ### 既に WSL がある場合
 最新化と既定バージョンの固定だけしておく:
 

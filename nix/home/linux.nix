@@ -75,6 +75,26 @@ let
     exec /mnt/c/Windows/System32/cmd.exe /c start "" chrome \
       --disable-features=CalculateNativeWinOcclusion "$@"
   '';
+  # 1Password CLI は Windows 版 op.exe へ転送する。Linux 版 op は Windows 側の
+  # デスクトップアプリと連携できず、Secret Key＋マスターパスワードでの手動サインインに
+  # なるため。op.exe ならアプリ連携で Windows Hello だけで解錠できる。
+  # op.exe 本体は Windows 側に winget で入れる（docs/wsl-setup.md）。
+  # WSL の PATH は起動時の Windows PATH のままなので、winget 直後は op.exe が載らない。
+  # その場合は winget の Packages 配下を直接探して、WSL 再起動なしで使えるようにする。
+  op = pkgs.writeShellScriptBin "op" ''
+    if command -v op.exe >/dev/null 2>&1; then
+      exec op.exe "$@"
+    fi
+    lad=$(cd /mnt/c && /mnt/c/Windows/System32/cmd.exe /c 'echo %LOCALAPPDATA%' 2>/dev/null | tr -d '\r')
+    if [ -n "$lad" ]; then
+      for f in "$(/usr/bin/wslpath -u "$lad")"/Microsoft/WinGet/Packages/AgileBits.1Password.CLI_*/op.exe; do
+        [ -x "$f" ] && exec "$f" "$@"
+      done
+    fi
+    echo "op: op.exe not found. On Windows: winget install AgileBits.1Password.CLI" >&2
+    exit 127
+  '';
+
   # Windows のスクショ (Win+Shift+S) が「砂時計は出るが画面が暗くならない」状態で
   # 固まったときの復旧用。前回起動した Snipping Tool / ScreenClippingHost が
   # ハングして残り、新しいオーバーレイを開けなくなっているので強制終了する。
@@ -175,9 +195,7 @@ in
     clipimg
     chrome
     fixsnip
-    # 1Password CLI (`op`)。Linux 版は Windows 側デスクトップアプリと連携できないので
-    # 初回は `op account add` で手動サインインする。
-    _1password-cli
+    op
   ];
 
   home.activation.weztermHostConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
