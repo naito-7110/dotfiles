@@ -182,6 +182,27 @@ in
     run mkdir -p ${config.home.homeDirectory}/.cache/nix-tmp
   '';
 
+  # rootless podman（Greenbone/OpenVAS など compose で動かすツール用）。
+  # podman 本体・crun・conmon・netavark・pasta は nixpkgs の wrapper が同梱するので Nix 管理。
+  # ただし rootless に必要な setuid の newuidmap/newgidmap と /etc/subuid・/etc/subgid は
+  # Nix store では提供できない（setuid 不可）ため、apt の `uidmap` だけ Ubuntu 側に入れる
+  # （docs/wsl-setup.md）。home-manager の podman モジュールは /usr/bin の newuidmap を
+  # 探す実装になっており、非 NixOS でもこの組み合わせで動く。
+  # 設定ファイル（~/.config/containers/{policy.json,registries.conf,storage.conf}）は
+  # モジュールが生成する。
+  services.podman = {
+    enable = true;
+    # 既定で有効な週次 podman-auto-update は使わない。モジュールがユニットの PATH を
+    # NixOS 向け（/run/wrappers/bin 等）に固定し /usr/bin を含めないため、Ubuntu の
+    # newuidmap が見つからず毎回失敗して user systemd が degraded になる。
+    autoUpdate.enable = false;
+    settings.registries.search = [
+      "docker.io"
+      "ghcr.io"
+      "registry.community.greenbone.net"
+    ];
+  };
+
   # WSL 固有の追加パッケージ。
   # （wezterm / vscode / docker は Windows 側で扱うため除外）
   # macOS は Xcode CLT が cc を提供するが、WSL には無いので gcc を入れる
@@ -190,6 +211,7 @@ in
   # （nvim の `+`/`*` レジスタと CLI の wl-copy/wl-paste 両方で使う）。
   home.packages = with pkgs; [
     gcc
+    podman-compose
     wl-clipboard
     wslview
     clipimg

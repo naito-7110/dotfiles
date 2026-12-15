@@ -127,13 +127,16 @@ $ systemctl is-system-running
 
 ```sh
 $ sudo apt update
-$ sudo apt install -y git curl xz-utils ca-certificates
+$ sudo apt install -y git curl xz-utils ca-certificates uidmap
 ```
 
 - `git` … リポジトリ取得
 - `curl` … Nix インストーラのダウンロード
 - `xz-utils` … Nix のバイナリ展開で使う（未導入環境で稀に不足する）
 - `ca-certificates` … https の証明書検証
+- `uidmap` … rootless podman 用の setuid `newuidmap`/`newgidmap` と `/etc/subuid`。
+  Nix store は setuid を付けられないので、podman 本体は home-manager（`services.podman`）でも
+  この 2 つのバイナリだけは apt が担当する。`podman` 本体を apt で入れてはいけない
 
 > `gcc` / `wl-clipboard` / `wslview` などリポジトリが必要とするパッケージは
 > `nix/home/linux.nix` が home-manager 経由で入れる。**apt では入れない**
@@ -274,7 +277,7 @@ $ nix run home-manager/master -- switch --flake .#naito-7110@wsl
 ## チェックリスト
 - [ ] `wsl --install -d Ubuntu` 済み、`wsl -l -v` が VERSION 2、ユーザ名 `naito-7110`
 - [ ] `/etc/wsl.conf` に `systemd=true`、`wsl --shutdown` で反映、`systemctl` が動く
-- [ ] `git` / `curl` / `xz-utils` / `ca-certificates` を apt で導入
+- [ ] `git` / `curl` / `xz-utils` / `ca-certificates` / `uidmap` を apt で導入
 - [ ] GitHub 認証手段（SSH 鍵 or `gh`）を用意
 - [ ] Nix インストール済み、`nix-daemon` active、`nix flake` が動く
 - [ ] `~/works/dotfiles` を clone 済み
