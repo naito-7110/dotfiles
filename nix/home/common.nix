@@ -65,6 +65,8 @@ in
     # OS非依存の共通パッケージ。OS固有は darwin.nix / linux.nix で追加する。
     # fzf / direnv / nix-direnv は programs.*.enable で入るのでここには重複させない。
     packages = with pkgs; [
+      # nvim-treesitter (main) がパーサーをビルドするのに使う
+      tree-sitter
       ripgrep
       fd
       jq
