@@ -78,6 +78,8 @@ in
       yq-go
       mise
       kubectl
+      awscli2
+      aws-vault
       gh
       git-secrets
 
