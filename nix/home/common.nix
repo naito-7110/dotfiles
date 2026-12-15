@@ -43,7 +43,12 @@ in
       withRuby = false;
       withPython3 = false;
     };
-    fzf.enable = true;
+    fzf = {
+      enable = true;
+      # Ctrl-R は atuin が持つ（atuin.nix / zsh.nix）。fzf 側の履歴ウィジェットは無効化して衝突を避ける。
+      # Ctrl-T（ファイル）/ Alt-C（cd）は fzf のまま。
+      historyWidget.command = "";
+    };
     direnv = {
       enable = true;
       nix-direnv.enable = true;
