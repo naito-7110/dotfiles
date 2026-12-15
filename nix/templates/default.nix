@@ -43,4 +43,8 @@
     path = ./security;
     description = "Security scan (nmap + nuclei + testssl + zap)";
   };
+  terraform = {
+    path = ./terraform;
+    description = "Terraform (pinned pre-HCSEC-2026-64) + terraform-ls";
+  };
 }

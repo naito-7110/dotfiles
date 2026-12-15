@@ -1,0 +1,9 @@
+.direnv
+.envrc.local
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+!example.tfvars
+*:Zone.Identifier
