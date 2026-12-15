@@ -308,3 +308,14 @@ vim.lsp.config("ruff", {
 })
 
 vim.lsp.enable("ruff")
+
+-- Terraform
+-- terraform-ls は terraform テンプレートの devShell から供給する（terraform 本体の
+-- 世代に合わせて固定したいのでグローバルの lsp.nix には置かない）。
+vim.lsp.config("terraformls", {
+	cmd = { "terraform-ls", "serve" },
+	filetypes = { "terraform", "terraform-vars" },
+	root_markers = { ".terraform", ".git" },
+})
+
+vim.lsp.enable("terraformls")
