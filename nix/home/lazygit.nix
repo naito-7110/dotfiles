@@ -3,8 +3,8 @@
   programs.lazygit = {
     enable = true;
     settings = {
-      git.pagers = [
-        { pager = "delta --paging=never --dark"; }
+      git.diffRenderers = [
+        { command = "delta --paging=never --dark"; }
       ];
     };
   };
