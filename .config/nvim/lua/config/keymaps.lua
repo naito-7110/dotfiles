@@ -56,16 +56,16 @@ vim.keymap.set("n", "<leader>bb", ":DotnetBuild<CR>", { silent = true, desc = "d
 vim.keymap.set("n", "<leader>ll", function()
 	local current = vim.lsp.log.get_level()
 	if current == vim.log.levels.OFF then
-		vim.lsp.set_log_level("DEBUG")
+		vim.lsp.log.set_level("DEBUG")
 		vim.notify("LSP log level: DEBUG", vim.log.levels.INFO)
 	else
-		vim.lsp.set_log_level("OFF")
+		vim.lsp.log.set_level("OFF")
 		vim.notify("LSP log level: OFF", vim.log.levels.INFO)
 	end
 end, { desc = "Toggle LSP log level (OFF/DEBUG)" })
 
 vim.keymap.set("n", "<leader>lL", function()
-	vim.cmd("edit " .. vim.lsp.get_log_path())
+	vim.cmd("edit " .. vim.lsp.log.get_filename())
 end, { desc = "Open LSP log file" })
 
 -- HTML preview: カレントファイルのディレクトリで HTTP サーバーを起動しブラウザで開く

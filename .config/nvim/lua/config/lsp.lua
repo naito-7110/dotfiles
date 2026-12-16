@@ -1,12 +1,12 @@
 -- LSP のログは既定で OFF。デバッグ時は <leader>ll で DEBUG に切替する。
-vim.lsp.set_log_level("OFF")
+vim.lsp.log.set_level("OFF")
 
 -- C#
 vim.lsp.config("roslyn_ls", {
 	cmd = {
 		"Microsoft.CodeAnalysis.LanguageServer",
 		"--logLevel=Information",
-		"--extensionLogDirectory=" .. vim.fs.dirname(vim.lsp.get_log_path()),
+		"--extensionLogDirectory=" .. vim.fs.dirname(vim.lsp.log.get_filename()),
 		"--stdio",
 	},
 	filetypes = { "cs" },
@@ -50,7 +50,7 @@ vim.lsp.config("vb_ls", {
 	cmd = {
 		"vb-ls",
 		"--logLevel=Information",
-		"--extensionLogDirectory=" .. vim.fs.dirname(vim.lsp.get_log_path()),
+		"--extensionLogDirectory=" .. vim.fs.dirname(vim.lsp.log.get_filename()),
 		"--stdio",
 	},
 	filetypes = { "vb" },
