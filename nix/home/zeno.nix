@@ -53,6 +53,13 @@ in
     run rm -rf "${config.home.homeDirectory}/.local/share/zeno"
     run cp -rT ${zenoSrc} "${config.home.homeDirectory}/.local/share/zeno"
     run chmod -R u+w "${config.home.homeDirectory}/.local/share/zeno"
+    # zeno の履歴機能 (@db/sqlite, FFI) は Deno 2.9.x で Database 生成時でなく deps.ts の
+    # import 時点で null 関数ポインタを踏み segfault し、新ペインのたびに zeno サーバーが落ちる。
+    # 履歴は atuin に任せているので Database をスタブに差し替えて無効化する。
+    run ${pkgs.gnused}/bin/sed -i \
+      -e 's|^export { Database } from "jsr:@db/sqlite@0.12.0";|export class Database { constructor() { throw new Error("zeno history disabled"); } }|' \
+      -e 's|^export type { BindParameters } from "jsr:@db/sqlite@0.12.0";|export type BindParameters = unknown;|' \
+      "${config.home.homeDirectory}/.local/share/zeno/src/deps.ts"
   '';
 
   # sessionVariables (hm-session-vars.sh) は __HM_SESS_VARS_SOURCED ガードで一度しか
